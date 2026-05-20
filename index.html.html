@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Banca — Poker Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#09090F;--bg2:#111119;--bg3:#1C1C28;
+  --card:#141420;--card2:#1E1E2C;
+  --border:#2C2C3E;--border2:#3A3A50;
+  --gold:#C9A84C;--gold2:#E0BB58;
+  --text:#E0D8C4;--text2:#B8AE9C;--text3:#7A7068;
+  --green:#3DB87A;--gbg:#0A2419;
+  --red:#E05555;--rbg:#280A0A;
+  --blue:#5B9BD5;--bbg:#0A1826;
+  --purple:#9B7FD4;--pbg:#1A1030;
+  --sw:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);font-size:15px;font-weight:400;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+input,select{background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+input::placeholder{color:var(--text3)}
+input:disabled{opacity:.4;cursor:not-allowed}
+input[type=number]::-webkit-inner-spin-button{opacity:.25}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.4) sepia(1) hue-rotate(10deg);cursor:pointer}
+.btn{background:var(--gold);color:#08080D;border:none;border-radius:8px;padding:11px 22px;font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:.1em;cursor:pointer;transition:background .15s;white-space:nowrap}
+.btn:hover{background:var(--gold2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:7px 14px;font-size:11px}.btn-xs{padding:4px 9px;font-size:10px}
+.btn-outline{background:transparent;color:var(--gold);border:1.5px solid rgba(201,168,76,.45);border-radius:8px;padding:9px 18px;font-family:'Cinzel',serif;font-weight:600;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.btn-outline:hover{background:rgba(201,168,76,.08);border-color:var(--gold)}
+.btn-ghost{background:transparent;color:var(--text3);border:1.5px solid var(--border);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{color:var(--text2);border-color:var(--border2)}
+.btn-icon{background:transparent;color:var(--text3);border:none;padding:5px 7px;cursor:pointer;border-radius:6px;font-size:14px;transition:color .15s}
+.btn-icon:hover{color:var(--gold)}
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:14px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:6px;font-family:'Cinzel',serif}
+.sec{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+.muted{color:var(--text2);font-size:14px}.dim{color:var(--text3);font-size:13px}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.b-gold{background:rgba(201,168,76,.14);color:var(--gold)}
+.b-green{background:var(--gbg);color:var(--green)}
+.b-red{background:var(--rbg);color:var(--red)}
+.b-gray{background:var(--bg3);color:var(--text3)}
+.b-blue{background:var(--bbg);color:var(--blue)}
+.b-purple{background:var(--pbg);color:var(--purple)}
+.mc{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:16px 18px}
+.mc .ml{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:7px;font-family:'Cinzel',serif}
+.mc .mv{font-size:26px;font-weight:700;line-height:1.1}
+.mc .ms{font-size:12px;color:var(--text3);margin-top:5px}.mc .ma{font-size:13px;color:var(--text3);margin-top:3px;font-weight:500}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;text-align:left;padding:9px 7px;border-bottom:1.5px solid var(--border);font-family:'Cinzel',serif}
+.tbl td{padding:11px 7px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.018)}
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:8px}
+.pf{height:100%;border-radius:3px;transition:width .6s}
+.empty{text-align:center;padding:52px 20px}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.2}.empty-text{font-size:14px;color:var(--text3)}
+.chart-wrap{position:relative;height:220px}
+.chart-sm{position:relative;height:165px}
+.chart-variance{position:relative;height:280px}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 22px;border-radius:8px;font-size:13px;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.06em;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateY(0)}.toast.ok{background:var(--gold);color:#08080D}.toast.err{background:var(--red);color:#fff}
+/* ── LAYOUT ── */
+.header{background:var(--bg2);border-bottom:1.5px solid var(--border);padding:0 22px;height:58px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:200}
+.logo{display:flex;align-items:center;gap:11px}
+.chip{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--gold);background:var(--bg)}
+.logo-name{font-family:'Cinzel',serif;font-size:18px;font-weight:700;letter-spacing:.18em;color:var(--gold)}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:400;margin-top:1px;display:none}
+.lim-row{display:flex;align-items:center;gap:8px}
+.lim-lbl{font-size:10px;color:var(--text3);font-family:'Cinzel',serif;letter-spacing:.1em;font-weight:600}
+.lim-btn{background:transparent;color:var(--text3);border:1.5px solid var(--border);border-radius:6px;padding:5px 12px;font-family:'Cinzel',serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s}
+.lim-btn.on{background:var(--gold);color:#08080D;border-color:var(--gold)}
+.lim-btn:hover:not(.on){border-color:var(--border2);color:var(--text2)}
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1.5px solid var(--border);display:flex;flex-direction:column;position:fixed;top:58px;left:0;bottom:0;z-index:100;overflow-y:auto}
+.snav-sect{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--text3);font-family:'Cinzel',serif;padding:20px 22px 7px;text-transform:uppercase}
+.snav-btn{background:transparent;color:var(--text2);border:none;border-left:2.5px solid transparent;text-align:left;padding:12px 22px;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;cursor:pointer;width:100%;transition:all .15s;display:flex;align-items:center;gap:10px}
+.snav-btn.on{color:var(--gold);background:rgba(201,168,76,.07);border-left-color:var(--gold)}
+.snav-btn:hover:not(.on){color:var(--text);background:rgba(255,255,255,.03)}
+.snav-badge{background:rgba(201,168,76,.15);color:var(--gold);border-radius:10px;padding:1px 8px;font-size:11px;margin-left:auto;font-weight:700}
+.sidebar-foot{padding:20px 22px;border-top:1.5px solid var(--border);margin-top:auto}
+.sf-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--text3);font-family:'Cinzel',serif;margin-bottom:5px}
+.sf-usd{font-size:24px;font-weight:700;color:var(--gold)}
+.sf-sub{font-size:13px;font-weight:500;color:var(--text3);margin-top:3px}
+.main{margin-left:var(--sw);padding-top:58px;min-height:100vh}
+.content{padding:24px 28px;max-width:1100px}
+.tab-pane{display:none}.tab-pane.on{display:block}
+/* ── SESSION ROW ── */
+.sr{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;transition:border-color .15s}
+.sr:hover{border-color:var(--border2)}
+.sr-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sr-l{display:flex;align-items:center;gap:12px}
+.sr-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sr-dt{font-size:14px;font-weight:600}.sr-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.sr-stats{display:flex;gap:18px;align-items:center}
+.ss{text-align:center;min-width:56px}
+.ss-l{font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;font-family:'Cinzel',serif}
+.ss-v{font-size:15px;font-weight:600;margin-top:3px}
+/* ── PRIZE / RETIRO ── */
+.pi{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.pi:last-child{border-bottom:none}
+.pi-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.pi-date{font-size:14px;font-weight:600}.pi-meta{font-size:13px;color:var(--text3);margin-top:3px;line-height:1.5}
+.pi-expand{display:none;margin-top:12px;padding:14px;background:var(--bg3);border-radius:8px}
+/* ── PREVIEW ── */
+.prev-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;font-family:'Cinzel',serif;margin-bottom:7px}
+.prev-val{font-size:28px;font-weight:700;line-height:1.1}
+.prev-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.prev-div{width:1.5px;background:var(--border);align-self:stretch}
+/* ── PRO ── */
+.ror-bar-wrap{height:24px;background:var(--border);border-radius:12px;overflow:hidden;margin-top:10px;position:relative}
+.ror-bar-fill{height:100%;border-radius:12px;transition:width .6s}
+.ror-bar-label{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;font-family:'Cinzel',serif}
+.stat-sig-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.ssb-fill{height:100%;border-radius:4px;transition:width .8s}
+.pro-info{background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7;margin-top:10px}
+.pro-info strong{color:var(--text);font-weight:600}
+/* ── ARS ROW ── */
+.ars-row{display:flex;align-items:center;gap:12px;padding:11px 16px;background:rgba(91,155,213,.05);border:1.5px solid rgba(91,155,213,.18);border-radius:9px;margin-bottom:16px;flex-wrap:wrap}
+/* ── PRIZE WIDGET ── */
+.pw{background:rgba(201,168,76,.04);border:1.5px solid rgba(201,168,76,.2);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.pw-title{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold);margin-bottom:6px}
+.pw-desc{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<div class="header">
+  <div class="logo">
+    <div class="chip">♠</div>
+    <div><div class="logo-name">GESTIÓN DE BANCA</div><div class="logo-sub">Poker Profesional</div></div>
+  </div>
+  <div class="lim-row">
+    <span class="lim-lbl">LIMIT</span>
+    <div id="hLims" style="display:flex;gap:4px"></div>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="snav-sect">Sesiones</div>
+  <button class="snav-btn on" onclick="showTab('today')">♦&nbsp;&nbsp;&nbsp;Hoy</button>
+  <button class="snav-btn" onclick="showTab('prizes')">♦&nbsp;&nbsp;&nbsp;Premios <span id="sBadge" style="display:none" class="snav-badge">0</span></button>
+  <button class="snav-btn" onclick="showTab('history')">♣&nbsp;&nbsp;&nbsp;Historial</button>
+  <button class="snav-btn" onclick="showTab('retiros')">♥&nbsp;&nbsp;&nbsp;Retiros</button>
+  <div class="snav-sect" style="margin-top:8px">Análisis</div>
+  <button class="snav-btn" onclick="showTab('dashboard')">♥&nbsp;&nbsp;&nbsp;Dashboard</button>
+  <button class="snav-btn" onclick="showTab('pro')">📊&nbsp;&nbsp;&nbsp;Análisis Pro</button>
+  <div class="snav-sect" style="margin-top:8px">Sistema</div>
+  <button class="snav-btn" onclick="showTab('settings')">♠&nbsp;&nbsp;&nbsp;Configuración</button>
+  <div class="sidebar-foot">
+    <div class="sf-lbl">BANCA EN JUEGO</div>
+    <div id="sbUSD" class="sf-usd">—</div>
+    <div id="sbARS" class="sf-sub" style="display:none"></div>
+    <div id="sbRetiros" class="sf-sub" style="display:none"></div>
+    <div id="sbBB100" class="sf-sub" style="display:none"></div>
+    <div id="sbDate" style="font-size:12px;color:var(--text3);margin-top:3px"></div>
+  </div>
+</div>
+
+<div class="main"><div class="content">
+
+<!-- ════ HOY ════ -->
+<div id="tab-today" class="tab-pane on">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+    <div style="display:flex;align-items:center;gap:9px">
+      <span class="dim" style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:.12em;font-weight:700">FECHA</span>
+      <input type="date" id="sessDate" style="max-width:190px;padding:8px 12px;font-size:14px" onchange="onDateChange()">
+    </div>
+    <div id="todayBadge"></div>
+    <button class="btn-ghost btn-sm" id="gotoBtn" onclick="goToday()" style="display:none">← Ir a hoy</button>
+  </div>
+  <div id="editNotice" style="display:none;background:var(--bbg);border:1.5px solid rgba(91,155,213,.25);border-radius:8px;padding:10px 16px;margin-bottom:14px;font-size:14px;color:var(--blue);font-weight:500">✎ Editando sesión pasada</div>
+
+  <!-- Banca fields -->
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <span class="lbl">Banca Inicial</span>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:5px">
+        <span style="font-size:20px;color:var(--text3)">$</span>
+        <input type="number" step="0.01" id="iniInp" placeholder="0.00" oninput="updatePreview()"
+          style="border:none;background:transparent;font-size:30px;font-weight:700;padding:3px 0">
+      </div>
+      <div id="autoHint" style="font-size:12px;color:var(--text3);margin-top:6px;cursor:pointer" onclick="useAuto()"></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <span class="lbl">Banca Final</span>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:5px">
+        <span style="font-size:20px;color:var(--text3)">$</span>
+        <input type="number" step="0.01" id="finInp" placeholder="0.00" oninput="updatePreview()"
+          style="border:none;background:transparent;font-size:30px;font-weight:700;padding:3px 0">
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats fields -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="sec" style="margin-bottom:12px">Datos de la Sesión <span class="badge b-gray" style="font-size:10px;margin-left:6px;vertical-align:middle">Para análisis pro</span></div>
+    <div class="g4">
+      <div>
+        <span class="lbl">Manos jugadas</span>
+        <input type="number" id="handsInp" placeholder="ej: 400" min="0">
+      </div>
+      <div>
+        <span class="lbl">Horas jugadas</span>
+        <input type="number" step="0.5" id="hoursInp" placeholder="ej: 3.5" min="0">
+      </div>
+      <div>
+        <span class="lbl">Mesas simultáneas</span>
+        <select id="tablesInp">
+          <option value="1">1 mesa</option><option value="2">2 mesas</option>
+          <option value="3">3 mesas</option><option value="4">4 mesas</option>
+          <option value="6">6 mesas</option><option value="8">8 mesas</option>
+        </select>
+      </div>
+      <div>
+        <span class="lbl">Rake pagado (USD)</span>
+        <input type="number" step="0.01" id="rakeInp" placeholder="0.00 (opcional)" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div id="previewArea" style="margin-bottom:14px"></div>
+  <div id="prizeWidget"></div>
+
+  <button class="btn" id="saveBtn" onclick="saveSession()" style="width:100%;padding:14px;font-size:12px;letter-spacing:.12em">
+    GUARDAR SESIÓN DE HOY
+  </button>
+  <div id="savedSummary" style="display:none;margin-top:18px">
+    <hr class="divider">
+    <div class="dim" style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:.1em;margin-bottom:12px;color:var(--gold)">SESIÓN GUARDADA</div>
+    <div id="summaryGrid" class="g4"></div>
+  </div>
+</div>
+
+<!-- ════ PREMIOS ════ -->
+<div id="tab-prizes" class="tab-pane">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+    <div>
+      <h2 style="font-family:'Cinzel',serif;font-size:16px;letter-spacing:.12em;color:var(--gold);font-weight:700">REGISTRO DE PREMIOS</h2>
+      <div id="prizeSubtitle" class="dim" style="margin-top:4px"></div>
+    </div>
+    <div id="prizeTopBadge"></div>
+  </div>
+  <div class="card">
+    <div class="sec">⚡ Pendientes</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">Los premios <strong style="color:var(--text)">suman a tu banca</strong> pero <strong style="color:var(--red)">no cuentan como cajas ni como BB/100</strong>.</p>
+    <div id="pendingList"></div>
+  </div>
+  <div class="card">
+    <div class="sec">Registro completo</div>
+    <table class="tbl"><thead><tr><th>Fecha</th><th>Limit</th><th>Ganancia</th><th>Cajas</th><th>Premio</th><th></th></tr></thead><tbody id="prizeHistTbody"></tbody></table>
+  </div>
+</div>
+
+<!-- ════ HISTORIAL ════ -->
+<div id="tab-history" class="tab-pane">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+    <span id="histCount" class="dim"></span>
+    <select id="histFilt" style="width:auto;padding:8px 12px;font-size:13px" onchange="renderHistory()">
+      <option value="all">Todos los limits</option>
+      <option value="2">Limit $2</option><option value="5">Limit $5</option>
+      <option value="10">Limit $10</option><option value="25">Limit $25</option>
+    </select>
+  </div>
+  <div id="histList"></div>
+</div>
+
+<!-- ════ RETIROS ════ -->
+<div id="tab-retiros" class="tab-pane">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+    <div>
+      <h2 style="font-family:'Cinzel',serif;font-size:16px;letter-spacing:.12em;color:var(--gold);font-weight:700">RETIROS DE DINERO</h2>
+      <div id="retiroSubtitle" class="dim" style="margin-top:4px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec">Registrar Retiro</div>
+    <div class="g3" style="margin-bottom:14px">
+      <div><span class="lbl">Fecha</span><input type="date" id="retiroDate" style="font-size:14px"></div>
+      <div><span class="lbl">Importe (USD)</span>
+        <div style="display:flex;align-items:center;gap:6px"><span style="color:var(--text3)">$</span><input type="number" step="0.01" id="retiroAmt" placeholder="0.00" style="font-size:16px;font-weight:600"></div>
+      </div>
+      <div><span class="lbl">Nota (opcional)</span><input type="text" id="retiroNote" placeholder="ej: retiro mensual"></div>
+    </div>
+    <button class="btn" onclick="saveRetiro()" style="padding:11px 28px">REGISTRAR RETIRO</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="sec" style="margin-bottom:0">Historial</div>
+      <div id="retiroTotals" style="font-size:13px;color:var(--text2)"></div>
+    </div>
+    <div id="retiroList"></div>
+  </div>
+</div>
+
+<!-- ════ DASHBOARD ════ -->
+<div id="tab-dashboard" class="tab-pane">
+  <div class="ars-row">
+    <span style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--blue)">USD → ARS</span>
+    <div style="display:flex;align-items:center;gap:6px;max-width:180px">
+      <span style="color:var(--text3)">$</span>
+      <input type="number" id="arsRate" step="1" placeholder="Tipo de cambio" style="padding:7px 11px;font-size:14px;font-weight:600" onchange="saveRate()">
+    </div>
+    <span id="arsInfo" class="dim">No configurado</span>
+    <button class="btn-ghost btn-sm" onclick="clearRate()" style="margin-left:auto">Limpiar</button>
+  </div>
+  <div id="dashTop" class="g4" style="margin-bottom:16px"></div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="sec">Evolución de Banca</div><div class="chart-wrap"><canvas id="cBank"></canvas></div></div>
+    <div class="card" style="margin-bottom:0"><div class="sec">Resultado Diario</div><div class="chart-wrap"><canvas id="cPnl"></canvas></div></div>
+  </div>
+  <div class="g21" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="sec">Cajas por Sesión</div><div class="chart-sm"><canvas id="cBox"></canvas></div></div>
+    <div class="card" style="margin-bottom:0;display:flex;flex-direction:column">
+      <div class="sec">Win Rate</div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:145px">
+        <canvas id="cWin" style="max-width:160px;max-height:145px"></canvas>
+        <div style="position:absolute;text-align:center">
+          <div id="wrPct" style="font-size:30px;font-weight:700"></div>
+          <div class="dim" style="font-size:10px;font-family:'Cinzel',serif;letter-spacing:.1em">WIN RATE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0"><div class="sec">Estadísticas Generales</div><table class="tbl" id="stGen"></table></div>
+    <div class="card" style="margin-bottom:0"><div class="sec">Por Limit</div><table class="tbl" id="stLim"></table></div>
+  </div>
+  <div class="card"><div class="sec">Racha &amp; Progreso</div><div class="g3" id="strkGrid"></div></div>
+</div>
+
+<!-- ════ ANÁLISIS PRO ════ -->
+<div id="tab-pro" class="tab-pane">
+  <div style="margin-bottom:20px">
+    <h2 style="font-family:'Cinzel',serif;font-size:16px;letter-spacing:.12em;color:var(--gold);font-weight:700">ANÁLISIS PROFESIONAL</h2>
+    <div class="dim" style="margin-top:4px">Métricas para profesionalización. Requiere registrar manos y horas por sesión.</div>
+  </div>
+
+  <!-- Top pro metrics -->
+  <div class="g4" id="proTop" style="margin-bottom:16px"></div>
+
+  <!-- Variance chart -->
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div class="sec" style="margin-bottom:0">Simulación de Varianza (Monte Carlo)</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="dim" style="white-space:nowrap">SD BB/100</span>
+          <input type="number" id="sdInput" placeholder="80" step="5" style="width:80px;padding:6px 10px;font-size:13px" onchange="renderPro()">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="dim" style="white-space:nowrap">Manos a simular</span>
+          <input type="number" id="simHands" placeholder="50000" step="10000" style="width:100px;padding:6px 10px;font-size:13px" onchange="renderPro()">
+        </div>
+      </div>
+    </div>
+    <div id="varianceEmpty" style="display:none" class="empty"><div class="empty-icon">📊</div><div class="empty-text">Registrá manos y horas en tus sesiones para ver la simulación de varianza</div></div>
+    <div id="varianceChart" class="chart-variance"><canvas id="cVariance"></canvas></div>
+    <div id="varianceLegend" style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;font-size:12px;color:var(--text2)">
+      <span><span style="color:var(--gold);font-weight:700">━</span> Valor Esperado (EV)</span>
+      <span><span style="color:var(--green)">- -</span> +2 Desv. Estándar</span>
+      <span><span style="color:var(--red)">- -</span> -2 Desv. Estándar</span>
+      <span><span style="color:rgba(91,155,213,.5)">━</span> Simulaciones (×20)</span>
+    </div>
+    <div id="varianceStats" style="margin-top:14px"></div>
+  </div>
+
+  <!-- RoR -->
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Risk of Ruin (RoR)</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">Probabilidad de arruinar toda la banca antes de que la matemática corrija. <strong style="color:var(--text)">Por debajo del 5% es aceptable para un profesional.</strong></div>
+      <div id="rorDisplay"></div>
+      <div class="pro-info" style="margin-top:14px">
+        <strong>Fórmula:</strong> RoR = e^(−2 × BB/100 × Banca_en_BB / SD²)<br>
+        Con más bankroll o mayor win rate, el RoR baja exponencialmente. Un jugador con 5 BB/100 y SD 80 necesita ~120 buy-ins para RoR &lt;1%.
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="sec">Significancia Estadística</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">Con SD de ~90 BB/100, necesitás <strong style="color:var(--text)">100.000 manos</strong> para confiar en tu BB/100 con 95% de certeza.</div>
+      <div id="statSigDisplay"></div>
+      <div class="pro-info" style="margin-top:14px">
+        <strong>Estado actual:</strong> Con menos de 20k manos tu win rate puede variar ±5 BB/100. Con 50k manos, ±2 BB/100. Seguí registrando sesiones.
+      </div>
+    </div>
+  </div>
+
+  <!-- Projection -->
+  <div class="card">
+    <div class="sec">Proyección Mensual</div>
+    <div id="projDisplay"></div>
+  </div>
+</div>
+
+<!-- ════ CONFIGURACIÓN ════ -->
+<div id="tab-settings" class="tab-pane">
+  <div class="card">
+    <div class="sec">Google Sheets</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--card2);border-radius:8px;margin-bottom:16px">
+      <div id="shDot" style="width:9px;height:9px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+      <div><div style="font-size:14px;font-weight:600">Gestion de Banca</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Sincronización activa · Auto-sync al guardar</div></div>
+      <a href="https://docs.google.com/spreadsheets/d/1JAZdSq-D7iPjdEphmhjcFZHWz6TcSwCphthFiTi0jcI/edit" target="_blank" style="margin-left:auto;font-size:12px;font-family:'Cinzel',serif;color:var(--gold);text-decoration:none;letter-spacing:.07em">ABRIR ↗</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+      <button class="btn" onclick="syncNow()" id="syncBtn">SINCRONIZAR AHORA</button>
+      <span id="syncMsg" class="dim"></span>
+    </div>
+    <div style="background:var(--bg3);border:1.5px solid var(--border2);border-radius:10px;padding:16px 18px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">📥 Importar desde Google Sheets</div>
+      <div class="dim" style="margin-bottom:12px;line-height:1.6">Carga todos los datos (sesiones, retiros) de la hoja a esta PC.</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn-outline" onclick="importFromSheets()" id="importSheetsBtn">CARGAR DATOS DE LA HOJA</button>
+        <span id="importMsg" class="dim"></span>
+      </div>
+    </div>
+    <hr class="divider">
+    <div style="display:flex;gap:9px">
+      <button class="btn-ghost" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn-ghost" onclick="exportJSON()">Exportar JSON</button>
+      <button class="btn-ghost" onclick="importJSON()">Importar JSON</button>
+    </div>
+    <input type="file" id="impFile" style="display:none" accept=".json" onchange="handleImport(event)">
+  </div>
+
+  <div class="card">
+    <div class="sec">Limit Activo</div>
+    <div style="display:flex;gap:9px;margin-bottom:8px" id="settLims"></div>
+    <div class="dim">1 caja = <strong id="cajaInfo" style="color:var(--text);font-weight:600"></strong></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Tamaño del Big Blind (BB) por Limit</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Necesario para calcular BB/100 y varianza. Por defecto: Limit / 100 (ej: Limit $2 → BB = $0.02).</div>
+    <div class="g4" id="bbSizeGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Tipo de Cambio USD → ARS</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+      <span style="color:var(--text3)">$</span>
+      <input type="number" id="arsRateSett" step="1" placeholder="ej: 1250" style="max-width:200px" onchange="saveRateSett()">
+      <span class="dim">ARS por USD</span>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(224,85,85,.2)">
+    <div class="sec" style="color:var(--red)">Zona de Riesgo</div>
+    <div class="dim" style="margin-bottom:12px">Elimina todos los datos locales.</div>
+    <button class="btn-ghost" onclick="clearAll()" style="color:var(--red);border-color:rgba(224,85,85,.3)">Borrar todos los datos</button>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+const SHEET_ID='1JAZdSq-D7iPjdEphmhjcFZHWz6TcSwCphthFiTi0jcI';
+const HOOK='https://script.google.com/macros/s/AKfycbzBrxF9CSuzWioH3a8pJIZiGJxNYpvwO_3f4L4E6dquHSslYUJjI7OnTPCR9QVTF2EOcw/exec';
+const LIMITS=[2,5,10,25];
+let S={limit:2,sessions:[],withdrawals:[],exchangeRate:0,bbSizes:{2:0.02,5:0.05,10:0.1,25:0.25}};
+let CH={};let aDate='';let curTab='today';
+
+/* ── utils ── */
+const TODAY=()=>new Date().toISOString().split('T')[0];
+const f2=n=>parseFloat(n||0).toFixed(2);
+const f1=n=>parseFloat(n||0).toFixed(1);
+const fD=d=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+const calcS=s=>{
+  const p=s.finalBankroll-s.initialBankroll;
+  const pp=p-(s.prizes||0);
+  const bbSize=S.bbSizes[s.limit]||s.limit/100;
+  const bb100=s.hands>0?(pp/bbSize)/(s.hands/100):null;
+  const usdhr=s.hours>0?p/s.hours:null;
+  const handshr=s.hours>0?(s.hands||0)/s.hours:null;
+  return{...s,profit:p,playProfit:pp,boxes:pp/s.limit,bb100,usdhr,handshr};
+};
+const pending=()=>S.sessions.filter(s=>!s.prizesEntered&&s.date<TODAY()).sort((a,b)=>b.date.localeCompare(a.date));
+const toARS=u=>S.exchangeRate>0?Math.round(u*S.exchangeRate):null;
+const fARS=u=>{const a=toARS(u);return a!=null?'$'+a.toLocaleString('es-AR')+' ARS':null;};
+const getBB=limit=>S.bbSizes[limit]||limit/100;
+
+function toast(msg,t='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast show '+(t==='err'?'err':'ok');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='toast',3200);
+}
+
+/* ── storage ── */
+function save(){localStorage.setItem('pkr7',JSON.stringify(S));}
+function load(){
+  try{const s=localStorage.getItem('pkr7');if(s)S={...S,...JSON.parse(s)};}catch(e){}
+  // migrate from older versions
+  if(localStorage.getItem('pkr6')&&!localStorage.getItem('pkr7')){
+    try{const old=JSON.parse(localStorage.getItem('pkr6'));S={...S,...old};}catch(e){}
+  }
+  if(!Array.isArray(S.sessions))S.sessions=[];
+  if(!Array.isArray(S.withdrawals))S.withdrawals=[];
+  if(!S.bbSizes)S.bbSizes={2:0.02,5:0.05,10:0.1,25:0.25};
+}
+
+/* ── limits ── */
+function buildLims(id,big){
+  const c=document.getElementById(id);if(!c)return;c.innerHTML='';
+  LIMITS.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='lim-btn'+(S.limit===l?' on':'');
+    b.textContent='$'+l;
+    if(big)Object.assign(b.style,{flex:'1',padding:'10px 0',fontSize:'13px',fontFamily:"'Cinzel',serif",fontWeight:'700',borderRadius:'8px'});
+    b.onclick=()=>{S.limit=l;save();buildLims('hLims',false);buildLims('settLims',true);updLimInfo();renderToday();};
+    c.appendChild(b);
+  });
+}
+function updLimInfo(){const e=document.getElementById('cajaInfo');if(e)e.textContent='$'+f2(S.limit)+' USD';}
+
+/* ── BB size grid ── */
+function buildBBGrid(){
+  const g=document.getElementById('bbSizeGrid');if(!g)return;
+  g.innerHTML=LIMITS.map(l=>`
+  <div>
+    <span class="lbl">Limit $${l} · BB</span>
+    <div style="display:flex;align-items:center;gap:5px">
+      <span style="color:var(--text3)">$</span>
+      <input type="number" step="0.001" value="${S.bbSizes[l]||l/100}" style="font-size:14px;font-weight:600"
+        onchange="S.bbSizes[${l}]=parseFloat(this.value)||${l/100};save();toast('✓ BB size guardado')">
+    </div>
+    <div class="dim" style="margin-top:4px">= ${Math.round(1/(S.bbSizes[l]||l/100))} BB por $1</div>
+  </div>`).join('');
+}
+
+/* ── tabs ── */
+function showTab(n){
+  curTab=n;
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+n)?.classList.add('on');
+  document.querySelectorAll('.snav-btn').forEach((b,i)=>{
+    b.classList.toggle('on',['today','prizes','history','retiros','dashboard','pro','settings'][i]===n);
+  });
+  if(n==='prizes')renderPrizes();
+  else if(n==='history')renderHistory();
+  else if(n==='retiros')renderRetiros();
+  else if(n==='dashboard'){renderDashboard();setTimeout(renderDashCharts,60);}
+  else if(n==='pro'){renderPro();}
+  else if(n==='settings')renderSettings();
+}
+
+/* ── sidebar ── */
+function updSidebar(){
+  const pp=pending().length;
+  const sb=document.getElementById('sBadge');
+  if(sb){sb.style.display=pp?'inline':'none';sb.textContent=pp;}
+  const last=[...S.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const totalRet=(S.withdrawals||[]).reduce((a,r)=>a+(parseFloat(r.amount)||0),0);
+  const u=document.getElementById('sbUSD');
+  const a=document.getElementById('sbARS');
+  const r=document.getElementById('sbRetiros');
+  const bb=document.getElementById('sbBB100');
+  const d=document.getElementById('sbDate');
+  if(u)u.textContent=last?'$'+f2(last.finalBankroll)+' USD':'—';
+  if(a){const ars=last?fARS(last.finalBankroll):null;a.style.display=ars?'block':'none';if(ars)a.textContent=ars;}
+  if(r){r.style.display=totalRet>0?'block':'none';if(totalRet>0)r.textContent='Retirado: $'+f2(totalRet);}
+  // global BB/100
+  const comp=S.sessions.map(calcS);
+  const totalHands=comp.reduce((s,x)=>s+(x.hands||0),0);
+  const totalPlayProfit=comp.reduce((s,x)=>s+x.playProfit,0);
+  const bbAll=getBB(S.limit);
+  const globalBB100=totalHands>0?(totalPlayProfit/bbAll)/(totalHands/100):null;
+  if(bb){bb.style.display=globalBB100!=null?'block':'none';if(globalBB100!=null)bb.textContent='BB/100: '+(globalBB100>=0?'+':'')+f1(globalBB100);}
+  if(d)d.textContent=last?fD(last.date):'Sin sesiones';
+}
+
+/* ── date ── */
+function initDate(){const i=document.getElementById('sessDate');if(i){i.value=TODAY();i.max=TODAY();}aDate=TODAY();loadDate();}
+function onDateChange(){aDate=document.getElementById('sessDate').value||TODAY();loadDate();}
+function goToday(){aDate=TODAY();const i=document.getElementById('sessDate');if(i)i.value=aDate;loadDate();}
+function loadDate(){
+  const isT=aDate===TODAY();
+  document.getElementById('todayBadge').innerHTML=isT?'<span class="badge b-gold" style="font-size:11px;padding:4px 11px">HOY</span>':'<span class="badge b-gray">'+fD(aDate)+'</span>';
+  const gb=document.getElementById('gotoBtn');if(gb)gb.style.display=isT?'none':'block';
+  const en=document.getElementById('editNotice');
+  if(en){en.style.display=isT?'none':'block';if(!isT)en.textContent='✎ Editando sesión de '+fD(aDate);}
+  renderToday();
+}
+
+/* ── render today ── */
+function renderToday(){
+  const sess=S.sessions.find(s=>s.date===aDate);
+  const autoV=getPrev(aDate)?.finalBankroll??null;
+  const ii=document.getElementById('iniInp'),fi=document.getElementById('finInp'),sb=document.getElementById('saveBtn');
+  const hi=document.getElementById('handsInp'),hri=document.getElementById('hoursInp');
+  const ti=document.getElementById('tablesInp'),ri=document.getElementById('rakeInp');
+  if(!ii||!fi)return;
+  if(sess){
+    ii.value=f2(sess.initialBankroll);fi.value=f2(sess.finalBankroll);
+    if(hi)hi.value=sess.hands||'';
+    if(hri)hri.value=sess.hours||'';
+    if(ti)ti.value=sess.tables||1;
+    if(ri)ri.value=sess.rake||'';
+    if(sb)sb.textContent=aDate===TODAY()?'✓ ACTUALIZAR HOY':'✓ ACTUALIZAR SESIÓN PASADA';
+    renderSummary(calcS(sess));
+  } else {
+    ii.value='';fi.value='';if(hi)hi.value='';if(hri)hri.value='';if(ti)ti.value=1;if(ri)ri.value='';
+    if(sb)sb.textContent=aDate===TODAY()?'GUARDAR SESIÓN DE HOY':'GUARDAR SESIÓN PASADA';
+    hideSummary();
+    const h=document.getElementById('autoHint');
+    if(h)h.textContent=autoV!=null?'↑ Auto: $'+f2(autoV)+' — click para usar':'';
+  }
+  updatePreview();renderPrizeWidget();
+}
+function getPrev(date){return[...S.sessions].filter(s=>s.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;}
+function useAuto(){const v=getPrev(aDate)?.finalBankroll;if(v!=null){document.getElementById('iniInp').value=f2(v);updatePreview();}}
+
+/* ── preview ── */
+function updatePreview(){
+  const ini=parseFloat(document.getElementById('iniInp')?.value);
+  const fin=parseFloat(document.getElementById('finInp')?.value);
+  const hands=parseInt(document.getElementById('handsInp')?.value)||0;
+  const hours=parseFloat(document.getElementById('hoursInp')?.value)||0;
+  const area=document.getElementById('previewArea');if(!area)return;
+  if(isNaN(ini)||isNaN(fin)){area.innerHTML='';return;}
+  const profit=fin-ini,boxes=profit/S.limit,isPos=profit>=0;
+  const bbSize=getBB(S.limit);
+  const bb100=hands>0?(profit/bbSize)/(hands/100):null;
+  const usdhr=hours>0?profit/hours:null;
+  const arsP=fARS(Math.abs(profit));
+  area.innerHTML=`
+  <div style="background:var(--card);border:1.5px solid ${isPos?'#1A3526':'#351A1A'};border-radius:12px;padding:18px 22px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:0">
+      <div style="flex:1;padding-right:20px">
+        <div class="prev-lbl">Resultado</div>
+        <div class="prev-val" style="color:${isPos?'var(--green)':'var(--red)'}">${isPos?'+':''}${f2(profit)} USD</div>
+        ${arsP?`<div class="prev-sub">${isPos?'+':'-'}${arsP}</div>`:''}
+      </div>
+      <div class="prev-div"></div>
+      <div style="flex:1;padding:0 20px">
+        <div class="prev-lbl">Cajas</div>
+        <div class="prev-val" style="color:var(--gold)">${f2(boxes)}</div>
+        <div class="prev-sub">$${S.limit}/caja</div>
+      </div>
+      <div class="prev-div"></div>
+      <div style="flex:1;padding:0 20px">
+        <div class="prev-lbl">BB/100</div>
+        <div class="prev-val" style="color:var(--purple)">${bb100!=null?(bb100>=0?'+':'')+f1(bb100):'—'}</div>
+        <div class="prev-sub">${hands>0?hands+' manos':'Ingresá manos'}</div>
+      </div>
+      <div class="prev-div"></div>
+      <div style="flex:1;padding-left:20px">
+        <div class="prev-lbl">USD / Hora</div>
+        <div class="prev-val">${usdhr!=null?(usdhr>=0?'+':'')+f2(usdhr):'—'}</div>
+        <div class="prev-sub">${hours>0?hours+'h jugadas':'Ingresá horas'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── prize widget ── */
+function renderPrizeWidget(){
+  const area=document.getElementById('prizeWidget');if(!area)return;
+  const prev=[...S.sessions].filter(s=>s.date<aDate&&!s.prizesEntered).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(!prev){area.innerHTML='';return;}
+  area.innerHTML=`
+  <div class="pw" style="margin-bottom:14px">
+    <div class="pw-title">⚡ PREMIOS DE ${fD(prev.date).toUpperCase()} — PENDIENTE</div>
+    <div class="pw-desc">¿Parte de la ganancia de ese día fueron premios? Suman a tu banca pero <strong style="color:var(--red)">no cuentan como cajas ni BB/100</strong>.</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="display:flex;align-items:center;gap:6px;flex:1;max-width:240px">
+        <span class="dim">$</span><input type="number" step="0.01" id="pwInp" placeholder="0.00">
+      </div>
+      <button class="btn btn-sm" onclick="enterPrize('${prev.date}',document.getElementById('pwInp').value)">Guardar Premio</button>
+      <button class="btn-ghost btn-sm" onclick="enterPrize('${prev.date}',0)">Sin premios</button>
+    </div>
+  </div>`;
+}
+
+/* ── save session ── */
+function saveSession(){
+  const ini=parseFloat(document.getElementById('iniInp').value);
+  const fin=parseFloat(document.getElementById('finInp').value);
+  if(isNaN(ini)||isNaN(fin)){toast('Completá los dos campos de banca',true);return;}
+  const ex=S.sessions.find(s=>s.date===aDate);
+  const sess={
+    date:aDate,limit:S.limit,initialBankroll:ini,finalBankroll:fin,
+    prizes:ex?.prizes||0,prizesEntered:ex?.prizesEntered||false,
+    hands:parseInt(document.getElementById('handsInp').value)||0,
+    hours:parseFloat(document.getElementById('hoursInp').value)||0,
+    tables:parseInt(document.getElementById('tablesInp').value)||1,
+    rake:parseFloat(document.getElementById('rakeInp').value)||0,
+  };
+  S.sessions=S.sessions.filter(s=>s.date!==aDate);
+  S.sessions.push(sess);save();
+  document.getElementById('saveBtn').textContent=aDate===TODAY()?'✓ ACTUALIZAR HOY':'✓ ACTUALIZAR PASADA';
+  toast(aDate===TODAY()?'✓ Sesión guardada':'✓ '+fD(aDate)+' guardada');
+  renderSummary(calcS(sess));renderPrizeWidget();updSidebar();autoSync();
+}
+
+function renderSummary(c){
+  const isPos=c.profit>=0;
+  document.getElementById('savedSummary').style.display='block';
+  document.getElementById('summaryGrid').innerHTML=[
+    {l:'Resultado',v:(isPos?'+':'')+f2(c.profit)+' USD',sub:fARS(Math.abs(c.profit))?(isPos?'+':'-')+fARS(Math.abs(c.profit)):'',col:isPos?'var(--green)':'var(--red)'},
+    {l:'Cajas',v:f2(c.boxes),sub:'a $'+c.limit+'/caja',col:'var(--gold)'},
+    {l:'BB/100',v:c.bb100!=null?(c.bb100>=0?'+':'')+f1(c.bb100):'—',sub:c.hands?c.hands+' manos':'sin datos',col:'var(--purple)'},
+    {l:'USD/Hora',v:c.usdhr!=null?(c.usdhr>=0?'+':'')+f2(c.usdhr):'—',sub:c.hours?c.hours+'h':' sin datos',col:'var(--text)'},
+  ].map(m=>`<div class="mc"><div class="ml">${m.l}</div><div class="mv" style="color:${m.col}">${m.v}</div>${m.sub?`<div class="ma">${m.sub}</div>`:''}</div>`).join('');
+}
+function hideSummary(){const e=document.getElementById('savedSummary');if(e)e.style.display='none';}
+
+/* ── prizes ── */
+function enterPrize(date,amtOrVal){
+  const amt=typeof amtOrVal==='number'?amtOrVal:parseFloat(amtOrVal)||0;
+  S.sessions=S.sessions.map(s=>s.date===date?{...s,prizes:amt,prizesEntered:true}:s);
+  save();toast(amt>0?'✓ Premio $'+f2(amt)+' guardado':'✓ Sin premios');
+  renderPrizeWidget();renderPrizes();updSidebar();autoSync();
+}
+
+function renderPrizes(){
+  const pp=pending();
+  const all=S.sessions.filter(s=>s.date<TODAY()).sort((a,b)=>b.date.localeCompare(a.date)).map(calcS);
+  const sub=document.getElementById('prizeSubtitle');
+  const topB=document.getElementById('prizeTopBadge');
+  if(sub)sub.textContent=pp.length+' pendientes · '+(all.length-pp.length)+' ingresados';
+  if(topB)topB.innerHTML=pp.length?`<span class="badge b-gold" style="font-size:11px;padding:5px 12px">${pp.length} pendientes</span>`:'<span class="badge b-green" style="font-size:11px;padding:5px 12px">Al día ✓</span>';
+  const pEl=document.getElementById('pendingList');
+  if(pEl)pEl.innerHTML=pp.length===0
+    ?'<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">¡Todo al día!</div></div>'
+    :pp.map((s,i)=>{
+      const c=calcS(s);const iid='ppI'+i;
+      return`<div class="pi">
+        <div class="pi-dot" style="background:var(--gold)"></div>
+        <div style="flex:1">
+          <div class="pi-date">${fD(s.date)} <span class="dim" style="font-weight:400">${s.date}</span></div>
+          <div class="pi-meta">Ganancia: <strong style="color:${c.profit>=0?'var(--green)':'var(--red)'};font-weight:600">${c.profit>=0?'+':''}$${f2(c.profit)}</strong> · Limit $${s.limit} · Final: $${f2(s.finalBankroll)}</div>
+          <div class="pi-expand" id="pe${i}">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:10px">¿Cuántos USD de la ganancia de ese día fueron premios?</div>
+            <div style="display:flex;gap:9px;align-items:center">
+              <div style="display:flex;align-items:center;gap:6px;flex:1;max-width:220px"><span class="dim">$</span><input type="number" step="0.01" id="${iid}" placeholder="0.00"></div>
+              <button class="btn btn-sm" onclick="enterPrize('${s.date}',document.getElementById('${iid}').value)">Guardar</button>
+              <button class="btn-ghost btn-sm" onclick="enterPrize('${s.date}',0)">Sin premios</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-outline btn-sm" onclick="togglePE(${i})">+ Ingresar</button>
+      </div>`;
+    }).join('');
+  const hEl=document.getElementById('prizeHistTbody');
+  if(hEl)hEl.innerHTML=all.length===0
+    ?'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text3)">Sin sesiones</td></tr>'
+    :all.map(s=>{
+      const isP=s.profit>=0;
+      return`<tr>
+        <td style="font-weight:500">${fD(s.date)}</td>
+        <td><span class="badge b-gold">$${s.limit}</span></td>
+        <td style="color:${isP?'var(--green)':'var(--red)'};font-weight:600">${isP?'+':''}$${f2(s.profit)}</td>
+        <td style="color:var(--gold);font-weight:600">${f2(s.boxes)}</td>
+        <td>${s.prizesEntered?`<span class="badge ${s.prizes>0?'b-gold':'b-gray'}">${s.prizes>0?'$'+f2(s.prizes):'Sin premios'}</span>`:'<span class="badge b-red">Pendiente</span>'}</td>
+        <td><button class="btn-icon" onclick="quickPrize('${s.date}')">✎</button></td>
+      </tr>`;
+    }).join('');
+}
+function togglePE(i){const e=document.getElementById('pe'+i);if(e)e.style.display=e.style.display==='block'?'none':'block';}
+function quickPrize(date){
+  const s=S.sessions.find(x=>x.date===date);
+  const v=prompt('Premio para '+fD(date)+' (0 = sin premios):',s?.prizes||0);
+  if(v===null)return;enterPrize(date,parseFloat(v)||0);
+}
+
+/* ── history ── */
+function renderHistory(){
+  const flt=document.getElementById('histFilt')?.value||'all';
+  let list=[...S.sessions].map(calcS).sort((a,b)=>b.date.localeCompare(a.date));
+  if(flt!=='all')list=list.filter(s=>s.limit===parseInt(flt));
+  const cnt=document.getElementById('histCount');if(cnt)cnt.textContent=list.length+' sesiones';
+  const el=document.getElementById('histList');if(!el)return;
+  el.innerHTML=list.length===0
+    ?'<div class="empty"><div class="empty-icon">♣</div><div class="empty-text">Sin sesiones registradas</div></div>'
+    :list.map(s=>{
+      const isP=s.profit>=0;
+      return`<div class="sr">
+        <div class="sr-main">
+          <div class="sr-l">
+            <div class="sr-dot" style="background:${isP?'var(--green)':'var(--red)'}"></div>
+            <div>
+              <div class="sr-dt">${fD(s.date)} <span class="dim" style="font-size:11px;font-weight:400">${s.date}</span>
+                <button class="btn-icon" onclick="editSess('${s.date}')">✎</button></div>
+              <div class="sr-meta">Limit $${s.limit} · ${s.hands?s.hands+' manos':''} ${s.hours?'· '+s.hours+'h':''} ${s.tables>1?'· '+s.tables+' mesas':''}</div>
+            </div>
+          </div>
+          <div class="sr-stats">
+            <div class="ss"><div class="ss-l">Cajas</div><div class="ss-v" style="color:var(--gold)">${f2(s.boxes)}</div></div>
+            <div class="ss"><div class="ss-l">BB/100</div><div class="ss-v" style="color:var(--purple)">${s.bb100!=null?(s.bb100>=0?'+':'')+f1(s.bb100):'—'}</div></div>
+            <div class="ss"><div class="ss-l">Premio</div><div class="ss-v">
+              ${s.prizesEntered?`<span class="badge ${s.prizes>0?'b-gold':'b-gray'}">${s.prizes>0?'$'+f2(s.prizes):'—'}</span>`:`<button class="btn-ghost btn-xs" onclick="quickPrize('${s.date}')">+</button>`}
+            </div></div>
+            <div class="ss"><div class="ss-l">Ganancia</div><div class="ss-v" style="color:${isP?'var(--green)':'var(--red)'};font-weight:700">${isP?'+':''}${f2(s.profit)}</div></div>
+            <div class="ss"><div class="ss-l">Final</div><div class="ss-v">$${f2(s.finalBankroll)}</div></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+}
+function editSess(date){aDate=date;const i=document.getElementById('sessDate');if(i)i.value=date;showTab('today');loadDate();window.scrollTo(0,0);}
+
+/* ── retiros ── */
+function saveRetiro(){
+  const date=document.getElementById('retiroDate').value||TODAY();
+  const amt=parseFloat(document.getElementById('retiroAmt').value)||0;
+  const note=document.getElementById('retiroNote').value.trim();
+  if(amt<=0){toast('Ingresá un importe mayor a 0',true);return;}
+  if(!S.withdrawals)S.withdrawals=[];
+  S.withdrawals.push({id:Date.now(),date,amount:amt,note});
+  S.withdrawals.sort((a,b)=>b.date.localeCompare(a.date));
+  save();document.getElementById('retiroAmt').value='';document.getElementById('retiroNote').value='';
+  toast('✓ Retiro de $'+f2(amt)+' registrado');renderRetiros();updSidebar();autoSync();
+}
+function deleteRetiro(id){
+  if(!confirm('¿Eliminar este retiro?'))return;
+  S.withdrawals=S.withdrawals.filter(r=>r.id!==id);
+  save();toast('Retiro eliminado');renderRetiros();updSidebar();autoSync();
+}
+function renderRetiros(){
+  const ws=S.withdrawals||[];
+  const total=ws.reduce((a,r)=>a+(parseFloat(r.amount)||0),0);
+  const sub=document.getElementById('retiroSubtitle');
+  const tots=document.getElementById('retiroTotals');
+  const list=document.getElementById('retiroList');
+  const ri=document.getElementById('retiroDate');
+  if(ri&&!ri.value)ri.value=TODAY();
+  if(sub)sub.textContent=ws.length+' retiros registrados';
+  if(tots){const arsT=fARS(total);tots.innerHTML=`Total: <strong style="color:var(--red);font-weight:700">$${f2(total)} USD</strong>`+(arsT?` · <span class="dim">${arsT}</span>`:'');}
+  if(!list)return;
+  list.innerHTML=ws.length===0
+    ?'<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">Sin retiros registrados</div></div>'
+    :`<table class="tbl"><thead><tr><th>Fecha</th><th>Importe</th><th>ARS</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${ws.map(r=>`<tr>
+      <td style="font-weight:500">${fD(r.date)} <span class="dim" style="font-size:11px">${r.date}</span></td>
+      <td style="color:var(--red);font-weight:700;font-size:16px">-$${f2(r.amount)}</td>
+      <td class="dim">${fARS(r.amount)?'-'+fARS(r.amount):'—'}</td>
+      <td class="muted">${r.note||'—'}</td>
+      <td><button class="btn-icon" onclick="deleteRetiro(${r.id})" style="color:var(--red)">✕</button></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ── dashboard ── */
+function getStats(){
+  const comp=S.sessions.map(calcS);
+  const sorted=[...comp].sort((a,b)=>a.date.localeCompare(b.date));
+  const tp=comp.reduce((s,x)=>s+x.profit,0);
+  const tb=comp.reduce((s,x)=>s+x.boxes,0);
+  const tz=comp.reduce((s,x)=>s+(x.prizes||0),0);
+  const totalRet=(S.withdrawals||[]).reduce((a,r)=>a+(parseFloat(r.amount)||0),0);
+  const wins=comp.filter(x=>x.profit>0).length;
+  const losses=comp.filter(x=>x.profit<0).length;
+  const wr=comp.length?wins/comp.length*100:0;
+  const best=comp.reduce((b,x)=>x.profit>(b?.profit||-Infinity)?x:b,null);
+  const worst=comp.reduce((b,x)=>x.profit<(b?.profit||Infinity)?x:b,null);
+  const lastB=sorted[sorted.length-1]?.finalBankroll||0;
+  const firstI=sorted[0]?.initialBankroll||0;
+  const roi=firstI>0?(lastB+totalRet-firstI)/firstI*100:0;
+  let mx=0,cur=0;sorted.forEach(s=>{if(s.profit>0){cur++;if(cur>mx)mx=cur;}else cur=0;});
+  let cs=0;for(const s of[...comp].sort((a,b)=>b.date.localeCompare(a.date))){if(s.profit>0)cs++;else break;}
+  return{comp,sorted,tp,tb,tz,totalRet,wins,losses,wr,best,worst,lastB,firstI,roi,curStreak:cs,maxStreak:mx,avg:comp.length?tp/comp.length:0,avgB:comp.length?tb/comp.length:0};
+}
+
+function renderDashboard(){
+  const st=getStats();const isP=st.tp>=0;
+  if(S.exchangeRate>0){const ar=document.getElementById('arsRate');if(ar)ar.value=S.exchangeRate;const ai=document.getElementById('arsInfo');if(ai)ai.textContent='$'+S.exchangeRate.toLocaleString('es-AR')+' por USD';}
+  document.getElementById('dashTop').innerHTML=[
+    {l:'Banca en Juego',v:'$'+f2(st.lastB)+' USD',a:fARS(st.lastB),c:'var(--gold)',s:st.comp.length+' sesiones'},
+    {l:'Ganancia Total',v:(isP?'+':'')+'$'+f2(st.tp)+' USD',a:null,c:isP?'var(--green)':'var(--red)',s:'ROI: '+(st.roi>=0?'+':'')+st.roi.toFixed(1)+'%'},
+    {l:'Total Retirado',v:st.totalRet>0?'$'+f2(st.totalRet):'—',a:fARS(st.totalRet)||null,c:'var(--red)',s:'Patrimonio: $'+f2(st.lastB+st.totalRet)},
+    {l:'Win Rate',v:st.wr.toFixed(0)+'%',a:'',c:st.wr>=50?'var(--green)':'var(--red)',s:st.wins+' win · '+st.losses+' loss'},
+  ].map(m=>`<div class="mc"><div class="ml">${m.l}</div><div class="mv" style="color:${m.c}">${m.v}</div>${m.a?`<div class="ma">${m.a}</div>`:''}<div class="ms">${m.s}</div></div>`).join('');
+
+  document.getElementById('stGen').innerHTML=[
+    ['Sesiones totales',st.comp.length],
+    ['Mejor sesión',st.best?(st.best.profit>=0?'+':'')+f2(st.best.profit)+' USD':'-'],
+    ['Peor sesión',st.worst?f2(st.worst.profit)+' USD':'-'],
+    ['Prom. ganancia/sesión',(st.avg>=0?'+':'')+f2(st.avg)+' USD'],
+    ['Prom. cajas/sesión',f2(st.avgB)],
+    ['Total premios','$'+f2(st.tz)],
+    ['Total retirado','$'+f2(st.totalRet)],
+    ['Patrimonio total','$'+f2(st.lastB+st.totalRet)],
+    ['Racha actual',st.curStreak+' positivas'],
+    ['Racha máxima',st.maxStreak+' positivas'],
+  ].map(([k,v])=>`<tr><td class="muted">${k}</td><td style="text-align:right;font-weight:600;font-size:14px">${v}</td></tr>`).join('');
+
+  const limRows=LIMITS.map(l=>{
+    const ls=st.comp.filter(x=>x.limit===l);if(!ls.length)return'';
+    const lp=ls.reduce((a,x)=>a+x.profit,0);
+    const lb=ls.reduce((a,x)=>a+x.boxes,0);
+    const lw=ls.filter(x=>x.profit>0).length/ls.length*100;
+    return`<tr><td><span class="badge b-gold">$${l}</span></td><td class="muted">${ls.length}</td>
+      <td style="color:${lp>=0?'var(--green)':'var(--red)'};font-weight:600">${lp>=0?'+':''}$${f2(lp)}</td>
+      <td style="color:var(--gold);font-weight:600">${f2(lb)}</td><td class="muted">${lw.toFixed(0)}%</td></tr>`;
+  }).filter(Boolean).join('');
+  document.getElementById('stLim').innerHTML=`<thead><tr><th>Limit</th><th>Ses</th><th>Gcia</th><th>Cajas</th><th>WR</th></tr></thead><tbody>${limRows||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Sin datos</td></tr>'}</tbody>`;
+
+  const pp=st.maxStreak>0?Math.min(100,st.curStreak/st.maxStreak*100):0;
+  document.getElementById('strkGrid').innerHTML=[
+    `<div><div class="ml">Racha actual</div><div class="mv" style="color:var(--green)">${st.curStreak} <span style="font-size:15px;color:var(--text3);font-weight:400">positivas</span></div><div class="prog"><div class="pf" style="width:${pp}%;background:var(--green)"></div></div></div>`,
+    `<div><div class="ml">Racha máxima</div><div class="mv" style="color:var(--gold)">${st.maxStreak} <span style="font-size:15px;color:var(--text3);font-weight:400">positivas</span></div><div class="prog"><div class="pf" style="width:100%"></div></div></div>`,
+    `<div><div class="ml">ROI Total</div><div class="mv" style="color:${st.roi>=0?'var(--green)':'var(--red)'}">${(st.roi>=0?'+':'')+st.roi.toFixed(1)}%</div><div class="ms">$${f2(st.firstI)} → $${f2(st.lastB)}</div></div>`,
+  ].join('');
+  const wp=document.getElementById('wrPct');
+  if(wp){wp.textContent=st.wr.toFixed(0)+'%';wp.style.color=st.wr>=50?'var(--green)':'var(--red)';}
+}
+
+function renderDashCharts(){
+  const st=getStats();if(!st.sorted.length)return;
+  const CFG={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1E1E2C',titleColor:'#E0D8C4',bodyColor:'#B8AE9C',titleFont:{size:13,weight:'600'},bodyFont:{size:13},borderColor:'#2C2C3E',borderWidth:1,padding:12}}};
+  const AX={x:{ticks:{color:'#7A7068',font:{size:11,weight:'500'}},grid:{color:'#1C1C28'}},y:{ticks:{color:'#7A7068',font:{size:11}},grid:{color:'#1C1C28'}}};
+  function mk(id,type,data,opts){
+    if(CH[id])CH[id].destroy();
+    const c=document.getElementById(id)?.getContext('2d');
+    if(!c)return;CH[id]=new Chart(c,{type,data,options:{...CFG,...opts}});
+  }
+  const lbl=st.sorted.map(x=>fD(x.date));
+  const bk=st.sorted.map(x=>x.finalBankroll);
+  const pf=st.sorted.map(x=>+f2(x.profit));
+  const l20=[...st.sorted].slice(-20);
+  mk('cBank','line',{labels:lbl,datasets:[{data:bk,borderColor:'#C9A84C',backgroundColor:'rgba(201,168,76,.07)',tension:.35,fill:true,pointRadius:2,pointHoverRadius:5,borderWidth:2.5}]},{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>'$'+v}}}});
+  mk('cPnl','bar',{labels:lbl,datasets:[{data:pf,backgroundColor:pf.map(v=>v>=0?'rgba(61,184,122,.65)':'rgba(224,85,85,.65)'),borderColor:pf.map(v=>v>=0?'#3DB87A':'#E05555'),borderWidth:1.5,borderRadius:4}]},{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>(v>=0?'+':'')+v}}}});
+  mk('cBox','bar',{labels:l20.map(x=>fD(x.date)),datasets:[{data:l20.map(x=>+f2(x.boxes)),backgroundColor:'rgba(91,155,213,.55)',borderColor:'#5B9BD5',borderWidth:1.5,borderRadius:4}]},{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'c'}}}});
+  if(CH.cWin)CH.cWin.destroy();
+  const cw=document.getElementById('cWin')?.getContext('2d');
+  if(cw)CH.cWin=new Chart(cw,{type:'doughnut',data:{datasets:[{data:[st.wr,100-st.wr],backgroundColor:[st.wr>=50?'#3DB87A':'#E05555','#1C1C28'],borderWidth:0,circumference:270,rotation:225}]},options:{responsive:true,maintainAspectRatio:false,cutout:'74%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
+
+/* ════════════════════════════
+   ANÁLISIS PRO
+════════════════════════════ */
+function normalRandom(){
+  const u1=Math.random(),u2=Math.random();
+  return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+}
+
+function renderPro(){
+  const comp=S.sessions.map(calcS);
+  const sorted=[...comp].sort((a,b)=>a.date.localeCompare(b.date));
+  const totalHands=comp.reduce((s,x)=>s+(x.hands||0),0);
+  const totalHours=comp.reduce((s,x)=>s+(x.hours||0),0);
+  const totalRake=comp.reduce((s,x)=>s+(x.rake||0),0);
+  const totalProfit=comp.reduce((s,x)=>s+x.profit,0);
+  const totalPlayProfit=comp.reduce((s,x)=>s+x.playProfit,0);
+  const lastB=sorted[sorted.length-1]?.finalBankroll||0;
+  const bbSize=getBB(S.limit);
+  const globalBB100=totalHands>0?(totalPlayProfit/bbSize)/(totalHands/100):null;
+  const usdHour=totalHours>0?totalProfit/totalHours:null;
+  const handsHour=totalHours>0?totalHands/totalHours:null;
+  const sdVal=parseFloat(document.getElementById('sdInput')?.value)||80;
+  if(document.getElementById('sdInput')&&!document.getElementById('sdInput').value)document.getElementById('sdInput').value=80;
+
+  // Top cards
+  document.getElementById('proTop').innerHTML=[
+    {l:'BB/100 Global',v:globalBB100!=null?(globalBB100>=0?'+':'')+f1(globalBB100):'—',s:'Sobre '+totalHands.toLocaleString()+' manos',c:'var(--purple)'},
+    {l:'USD / Hora',v:usdHour!=null?(usdHour>=0?'+':'')+f2(usdHour):'—',s:totalHours>0?f1(totalHours)+'h jugadas total':'Sin horas registradas',c:'var(--gold)'},
+    {l:'Manos / Hora',v:handsHour!=null?Math.round(handsHour):'—',s:'Promedio acumulado',c:'var(--text)'},
+    {l:'Rake Total',v:totalRake>0?'$'+f2(totalRake):'—',s:'Pagado a la sala',c:'var(--red)'},
+  ].map(m=>`<div class="mc"><div class="ml">${m.l}</div><div class="mv" style="color:${m.c}">${m.v}</div><div class="ms">${m.s}</div></div>`).join('');
+
+  // Variance chart
+  const simHandsEl=document.getElementById('simHands');
+  const simH=parseInt(simHandsEl?.value)||Math.max(50000,totalHands*2);
+  if(simHandsEl&&!simHandsEl.value)simHandsEl.value=simH;
+
+  const hasHands=totalHands>0&&globalBB100!=null;
+  document.getElementById('varianceEmpty').style.display=hasHands?'none':'block';
+  document.getElementById('varianceChart').style.display=hasHands?'block':'none';
+  document.getElementById('varianceLegend').style.display=hasHands?'flex':'none';
+
+  if(hasHands){
+    const wr=globalBB100;
+    const sd=sdVal;
+    const N=100; // points in chart
+    const handsPerPt=simH/N;
+    const xLabels=Array.from({length:N+1},(_,i)=>i===0?'0':i===N?simH.toLocaleString():'');
+
+    // EV line
+    const evLine=Array.from({length:N+1},(_,i)=>(wr/100)*handsPerPt*i);
+    // +2SD and -2SD envelopes
+    const plus2=evLine.map((_,i)=>evLine[i]+2*(sd/10)*Math.sqrt(handsPerPt*i));
+    const minus2=evLine.map((_,i)=>evLine[i]-2*(sd/10)*Math.sqrt(handsPerPt*i));
+
+    // 20 Monte Carlo paths
+    const paths=[];
+    for(let p=0;p<20;p++){
+      let cum=0;const path=[0];
+      for(let i=0;i<N;i++){
+        const ev=(wr/100)*handsPerPt;
+        const sdStep=(sd/10)*Math.sqrt(handsPerPt);
+        cum+=ev+sdStep*normalRandom();
+        path.push(cum);
+      }
+      paths.push(path);
+    }
+
+    // Convert BB to USD for display
+    const toUSD=bb=>bb*bbSize;
+    const evUSD=evLine.map(toUSD);
+    const p2USD=plus2.map(toUSD);
+    const m2USD=minus2.map(toUSD);
+    const pathsUSD=paths.map(p=>p.map(toUSD));
+
+    const datasets=[
+      // simulation paths
+      ...pathsUSD.map(p=>({
+        data:p,borderColor:'rgba(91,155,213,0.25)',borderWidth:1,
+        pointRadius:0,tension:.3,fill:false,
+      })),
+      // EV
+      {data:evUSD,borderColor:'#C9A84C',borderWidth:2.5,pointRadius:0,tension:.3,fill:false,borderDash:[]},
+      // +2SD
+      {data:p2USD,borderColor:'#3DB87A',borderWidth:1.5,pointRadius:0,tension:.3,fill:false,borderDash:[6,4]},
+      // -2SD
+      {data:m2USD,borderColor:'#E05555',borderWidth:1.5,pointRadius:0,tension:.3,fill:false,borderDash:[6,4]},
+    ];
+
+    if(CH.cVariance)CH.cVariance.destroy();
+    const ctx=document.getElementById('cVariance')?.getContext('2d');
+    if(ctx)CH.cVariance=new Chart(ctx,{
+      type:'line',
+      data:{labels:xLabels,datasets},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{
+          x:{ticks:{color:'#7A7068',font:{size:10},maxTicksLimit:6},grid:{color:'#1C1C28'},title:{display:true,text:'Manos jugadas',color:'#7A7068',font:{size:11}}},
+          y:{ticks:{color:'#7A7068',font:{size:11},callback:v=>(v>=0?'+':'')+'$'+v.toFixed(0)},grid:{color:'#1C1C28'},title:{display:true,text:'Resultado (USD)',color:'#7A7068',font:{size:11}}}
+        },animation:{duration:400}
+      }
+    });
+
+    // Variance stats
+    const evFinal=evUSD[N];
+    const p2Final=p2USD[N];
+    const m2Final=m2USD[N];
+    document.getElementById('varianceStats').innerHTML=`
+    <div class="g3" style="margin-top:4px">
+      <div class="card" style="margin-bottom:0;border-color:var(--border)">
+        <div class="ml">EV esperado</div>
+        <div style="font-size:20px;font-weight:700;color:var(--gold)">$${f2(evFinal)}</div>
+        <div class="ms">en ${simH.toLocaleString()} manos</div>
+      </div>
+      <div class="card" style="margin-bottom:0;border-color:rgba(61,184,122,.3)">
+        <div class="ml">Mejor escenario (+2σ)</div>
+        <div style="font-size:20px;font-weight:700;color:var(--green)">$${f2(p2Final)}</div>
+        <div class="ms">95% de resultados por debajo</div>
+      </div>
+      <div class="card" style="margin-bottom:0;border-color:rgba(224,85,85,.3)">
+        <div class="ml">Peor escenario (-2σ)</div>
+        <div style="font-size:20px;font-weight:700;color:var(--red)">$${f2(m2Final)}</div>
+        <div class="ms">5% de resultados por debajo</div>
+      </div>
+    </div>`;
+  } else {
+    document.getElementById('varianceStats').innerHTML='';
+  }
+
+  // RoR
+  const bankrollBB=lastB/bbSize;
+  const rorDisplay=document.getElementById('rorDisplay');
+  if(rorDisplay){
+    if(globalBB100!=null&&globalBB100>0&&bankrollBB>0){
+      const sd=sdVal;
+      const ror=Math.min(1,Math.exp(-2*globalBB100*bankrollBB/(sd*sd)));
+      const rorPct=ror*100;
+      const isOk=rorPct<5;
+      const bankrollFor5=sd*sd*Math.log(20)/(2*globalBB100); // BB needed for 5% RoR
+      const bankrollFor1=sd*sd*Math.log(100)/(2*globalBB100);
+      rorDisplay.innerHTML=`
+      <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">
+        <div style="font-size:40px;font-weight:700;color:${isOk?'var(--green)':rorPct<20?'var(--gold)':'var(--red)'}">
+          ${rorPct<0.01?'<0.01':rorPct.toFixed(2)}%
+        </div>
+        <div><span class="badge ${isOk?'b-green':rorPct<20?'b-gold':'b-red'}">${isOk?'Riesgo aceptable':rorPct<20?'Riesgo moderado':'Riesgo alto'}</span></div>
+      </div>
+      <div class="ror-bar-wrap">
+        <div class="ror-bar-fill" style="width:${Math.min(100,rorPct)}%;background:${isOk?'var(--green)':rorPct<20?'var(--gold)':'var(--red)'}"></div>
+        <span class="ror-bar-label" style="color:${isOk?'var(--green)':rorPct<20?'var(--gold)':'var(--red)'}">${rorPct.toFixed(1)}%</span>
+      </div>
+      <div class="g2" style="margin-top:14px">
+        <div style="font-size:12px;color:var(--text2);line-height:1.7">
+          Para RoR <strong style="color:var(--text)">menor al 5%</strong> necesitás:<br>
+          <strong style="color:var(--gold);font-size:16px">$${f2(bankrollFor5*bbSize)}</strong>
+          <span class="dim"> (${Math.round(bankrollFor5)} BB · ${Math.round(bankrollFor5/100)} buy-ins)</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7">
+          Para RoR <strong style="color:var(--text)">menor al 1%</strong> necesitás:<br>
+          <strong style="color:var(--gold);font-size:16px">$${f2(bankrollFor1*bbSize)}</strong>
+          <span class="dim"> (${Math.round(bankrollFor1)} BB · ${Math.round(bankrollFor1/100)} buy-ins)</span>
+        </div>
+      </div>`;
+    } else {
+      rorDisplay.innerHTML=`<div class="dim">${globalBB100!=null&&globalBB100<=0?'Tu win rate actual es negativo. El RoR es prácticamente 100%.':'Registrá manos jugadas en tus sesiones para calcular el RoR.'}</div>`;
+    }
+  }
+
+  // Statistical significance
+  const sigDisplay=document.getElementById('statSigDisplay');
+  if(sigDisplay){
+    const TARGET=100000;
+    const pct=Math.min(100,totalHands/TARGET*100);
+    const margin=totalHands>0?(sdVal/10)*1.96/Math.sqrt(totalHands/100):null;
+    sigDisplay.innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
+      <div style="font-size:28px;font-weight:700;color:${pct>70?'var(--green)':pct>30?'var(--gold)':'var(--red)'}">${totalHands.toLocaleString()}</div>
+      <div class="dim">manos de ${TARGET.toLocaleString()} recomendadas</div>
+    </div>
+    <div class="stat-sig-bar">
+      <div class="ssb-fill" style="width:${pct}%;background:${pct>70?'var(--green)':pct>30?'var(--gold)':'var(--red)'}"></div>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:var(--text2);line-height:1.7">
+      ${margin!=null?`Tu BB/100 actual tiene un margen de error de <strong style="color:var(--text)">±${f1(margin)} BB/100</strong> con 95% de confianza.`:'Registrá manos para ver el margen de error.'}
+      ${totalHands<20000?'<br><strong style="color:var(--gold)">Necesitás más manos</strong> — con menos de 20k las variaciones son muy altas.':
+        totalHands<50000?'<br>Sample razonable, pero seguí acumulando manos para mayor certeza.':
+        '<br><span style="color:var(--green)">✓ Muestra significativa</span> — tu win rate es estadísticamente confiable.'}
+    </div>`;
+  }
+
+  // Monthly projection
+  const projDisplay=document.getElementById('projDisplay');
+  if(projDisplay){
+    if(usdHour!=null&&usdHour>0){
+      const hrs20=usdHour*20*4;const hrs30=usdHour*30*4;const hrs40=usdHour*40*4;
+      const arsH=fARS(usdHour);
+      projDisplay.innerHTML=`
+      <div class="g3" style="margin-bottom:14px">
+        ${[['20h/semana',hrs20],['30h/semana',hrs30],['40h/semana',hrs40]].map(([l,v])=>`
+        <div class="mc">
+          <div class="ml">${l}</div>
+          <div class="mv" style="color:var(--green)">$${Math.round(v).toLocaleString()}/mes</div>
+          ${fARS(v)?`<div class="ma">${fARS(v)}/mes</div>`:''}
+          <div class="ms">${Math.round(v/usdHour)}h al mes</div>
+        </div>`).join('')}
+      </div>
+      <div class="pro-info">
+        <strong>Tasa actual:</strong> ${(usdHour>=0?'+':'') + f2(usdHour)} USD/hora · ${arsH?arsH+'/hora · ':''}<strong>BB/100:</strong> ${globalBB100!=null?(globalBB100>=0?'+':'')+f1(globalBB100)+' BB/100':' — (registrá manos)'}<br>
+        Para vivir del poker necesitás mantener una tasa horaria consistente en <strong>muestra grande</strong> (50k+ manos). La varianza puede hacer que períodos cortos sean muy distintos al largo plazo.
+      </div>`;
+    } else {
+      projDisplay.innerHTML=`<div class="dim">Registrá manos y horas en tus sesiones para ver la proyección mensual.</div>`;
+    }
+  }
+}
+
+/* ── ARS ── */
+function saveRate(){
+  const v=parseFloat(document.getElementById('arsRate')?.value)||0;
+  S.exchangeRate=v;save();
+  const ai=document.getElementById('arsInfo');if(ai)ai.textContent=v>0?'$'+v.toLocaleString('es-AR')+' por USD':'No configurado';
+  const rs=document.getElementById('arsRateSett');if(rs&&v>0)rs.value=v;
+  updSidebar();
+}
+function saveRateSett(){
+  const v=parseFloat(document.getElementById('arsRateSett')?.value)||0;
+  S.exchangeRate=v;save();
+  const ar=document.getElementById('arsRate');if(ar&&v>0)ar.value=v;
+  const ai=document.getElementById('arsInfo');if(ai)ai.textContent=v>0?'$'+v.toLocaleString('es-AR')+' por USD':'No configurado';
+  updSidebar();toast(v>0?'✓ Tipo de cambio: $'+v.toLocaleString('es-AR')+'/USD':'Tipo de cambio eliminado');
+}
+function clearRate(){S.exchangeRate=0;save();const ar=document.getElementById('arsRate');if(ar)ar.value='';const ai=document.getElementById('arsInfo');if(ai)ai.textContent='No configurado';updSidebar();}
+
+/* ── settings ── */
+function renderSettings(){
+  buildLims('settLims',true);updLimInfo();buildBBGrid();
+  const rs=document.getElementById('arsRateSett');if(rs&&S.exchangeRate>0)rs.value=S.exchangeRate;
+}
+
+/* ── sync ── */
+async function doSync(silent){
+  try{
+    const res=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({sessions:S.sessions,withdrawals:S.withdrawals||[]})});
+    const data=await res.json();
+    if(!silent){
+      const msg=document.getElementById('syncMsg');
+      const dot=document.getElementById('shDot');
+      if(data.ok){
+        if(msg){msg.style.color='var(--green)';msg.textContent='✓ '+data.sessions+' sesiones · '+new Date().toLocaleTimeString('es-ES');}
+        if(dot)dot.style.background='var(--green)';
+      } else {
+        if(msg){msg.style.color='var(--red)';msg.textContent='Error: '+(data.error||'desconocido');}
+      }
+    }
+  }catch(e){
+    if(!silent){const msg=document.getElementById('syncMsg');if(msg){msg.style.color='var(--red)';msg.textContent='Sin conexión.';}}
+  }
+}
+function syncNow(){
+  const btn=document.getElementById('syncBtn');const msg=document.getElementById('syncMsg');
+  if(btn){btn.disabled=true;btn.textContent='SINCRONIZANDO...';}
+  if(msg){msg.style.color='var(--text3)';msg.textContent='Conectando...';}
+  doSync(false).finally(()=>{if(btn){btn.disabled=false;btn.textContent='SINCRONIZAR AHORA';}});
+}
+function autoSync(){setTimeout(()=>doSync(true),400);}
+
+/* ── import from sheets ── */
+function normDate(d){
+  if(!d)return TODAY();
+  const s=String(d).trim();
+  // Formato correcto YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  // Número serial de Google Sheets (días desde 30/12/1899)
+  if(/^\d+(\.\d+)?$/.test(s)){
+    const serial=Math.floor(parseFloat(s));
+    const base=new Date(Date.UTC(1899,11,30));
+    base.setUTCDate(base.getUTCDate()+serial);
+    return base.toISOString().split('T')[0];
+  }
+  // "Wed May 06" — Sheets sin año: agregar el año actual
+  const noYear=/^[A-Za-z]{3}\s+[A-Za-z]{3}\s+(\d{1,2})$/.test(s);
+  if(noYear){
+    const year=new Date().getFullYear();
+    const p=new Date(s+' '+year);
+    if(!isNaN(p.getTime()))return p.toISOString().split('T')[0];
+  }
+  // Formato DD/MM/YYYY
+  const dmy=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if(dmy)return`${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
+  // Fallback general
+  const p=new Date(s+' '+new Date().getFullYear());
+  if(!isNaN(p.getTime()))return p.toISOString().split('T')[0];
+  return TODAY();
+}
+async function importFromSheets(){
+  const btn=document.getElementById('importSheetsBtn');const msg=document.getElementById('importMsg');
+  if(btn){btn.disabled=true;btn.textContent='CARGANDO...';}
+  if(msg){msg.style.color='var(--text3)';msg.textContent='Conectando...';}
+  try{
+    const res=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'export'})});
+    const data=await res.json();
+    if(data.ok&&Array.isArray(data.sessions)){
+      if(data.sessions.length===0){
+        if(msg){msg.style.color='var(--text3)';msg.textContent='La hoja está vacía.';}
+      } else {
+        const clean=data.sessions.map(s=>({...s,date:normDate(s.date),limit:parseFloat(s.limit)||2,initialBankroll:parseFloat(s.initialBankroll)||0,finalBankroll:parseFloat(s.finalBankroll)||0,prizes:parseFloat(s.prizes)||0,prizesEntered:s.prizesEntered===true||s.prizesEntered==='Si',hands:parseInt(s.hands)||0,hours:parseFloat(s.hours)||0,tables:parseInt(s.tables)||1,rake:parseFloat(s.rake)||0}));
+        const ok=window.confirm(`${clean.length} sesiones en Google Sheets. ¿Cargar y reemplazar los datos locales?`);
+        if(ok){
+          S.sessions=clean;
+          if(Array.isArray(data.withdrawals))S.withdrawals=data.withdrawals.map(r=>({...r,date:normDate(r.date),amount:parseFloat(r.amount)||0,id:r.id||Date.now()}));
+          save();if(msg){msg.style.color='var(--green)';msg.textContent='✓ '+clean.length+' sesiones cargadas';}
+          toast('✓ Datos importados');renderToday();updSidebar();
+        } else if(msg)msg.textContent='Cancelado.';
+      }
+    } else {
+      if(msg){msg.style.color='var(--red)';msg.textContent='Error: actualizá el Apps Script.';}
+    }
+  }catch(e){
+    if(msg){msg.style.color='var(--red)';msg.textContent='Error: '+e.message;}
+  }
+  if(btn){btn.disabled=false;btn.textContent='CARGAR DATOS DE LA HOJA';}
+}
+
+/* ── export / import ── */
+function exportCSV(){
+  const rows=['Fecha,Limit,Banca Inicial,Banca Final,Premios,Ganancia,Cajas,Manos,Horas,Mesas,Rake,BB100'];
+  S.sessions.forEach(s=>{const c=calcS(s);rows.push(`${s.date},${s.limit},${s.initialBankroll},${s.finalBankroll},${s.prizes||0},${c.profit.toFixed(2)},${c.boxes.toFixed(2)},${s.hands||0},${s.hours||0},${s.tables||1},${s.rake||0},${c.bb100!=null?c.bb100.toFixed(2):''}`);});
+  dl(rows.join('\n'),'poker.csv','text/csv');toast('✓ CSV exportado');
+}
+function exportJSON(){dl(JSON.stringify(S,null,2),'poker_backup.json','application/json');toast('✓ JSON exportado');}
+function importJSON(){document.getElementById('impFile')?.click();}
+function handleImport(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);S={...S,...d};save();toast('✓ '+d.sessions?.length+' sesiones importadas');location.reload();}catch(e){toast('Error al importar',true);}};
+  r.readAsText(f);
+}
+function dl(c,n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();}
+function clearAll(){if(confirm('¿Borrar todos los datos? Esta acción no se puede deshacer.')){localStorage.removeItem('pkr7');location.reload();}}
+
+/* ── INIT ── */
+load();
+buildLims('hLims',false);
+initDate();showTab('today');updSidebar();
+setTimeout(()=>doSync(true),2000);
+</script>
+</body>
+</html>
